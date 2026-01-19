@@ -1,8 +1,8 @@
-from mutagen.easyid3 import EasyID3
-from moviepy import AudioFileClip
-from pytubefix import YouTube
-from typing import Optional
-from pathlib import Path
+from mutagen.easyid3 import EasyID3 # Definition des tags audio
+from moviepy import AudioFileClip   # Conversion du fichier AAC en MP3
+from pytubefix import YouTube       # Téléchargement de la video youtube
+from typing import Optional         # Typage statique pour les variables optionelles
+from pathlib import Path            # Chemin du pc en local
 
 from dataclasses import dataclass
 from os.path import exists, join
@@ -22,8 +22,8 @@ class Album:
 @dataclass
 class Titre:
     title: str
-    album: Album
     tracknumber: int
+    album: Album
 
 
 class Video:
@@ -74,20 +74,6 @@ class Video:
             self.download()
             self.mp3conversion()
             self.setTags()
-        except Exception:
+        except Exception as err:
+            print(err)
             return
-
-
-# Exemple d'utilisation de la classe Video
-if __name__ == "__main__":
-    video = Video(YouTube(
-        "https://music.youtube.com/watch?v=3dm_5qWWDV8&si=YqVKLKdv9B3icvA2"
-    ), Titre(
-        "Hysteria",
-        Album(
-            "Absolution",
-            "Muse",
-            2023
-        ),
-        8
-    )).process()

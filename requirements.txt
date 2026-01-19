@@ -1,2 +1,4 @@
 flet[all]
 pytubefix
+moviepy
+mutagen
