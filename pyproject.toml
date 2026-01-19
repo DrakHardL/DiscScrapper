@@ -1,5 +1,5 @@
 [project]
-name = "ytdownload"
+name = "disc-scrapper"
 version = "0.1.0"
 description = ""
 readme = "README.md"
@@ -18,7 +18,7 @@ dev = [
 
 [tool.flet]
 org = "com.mycompany"
-product = "ytdownload"
+product = "disc-scrapper"
 company = "Flet"
 copyright = "Copyright (C) 2026 by Flet"
 
