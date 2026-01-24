@@ -11,6 +11,7 @@ class App:
         self.page = page
         self._global_page_parametres()
         self.url_page() # Launch the main view
+        # self.informations_page("https://youtu.be/oPzKzSF-cWU?si=IybPF6VDc0M8tu2Z")
     
     def _global_page_parametres(self) -> None:
         ''' Configure the global window parametres '''
@@ -74,11 +75,19 @@ class App:
         self._clean_page()
 
         album: Album = Album("", "", 0)
-        videos: Iterable[Video] = []
+
+        # UI elements
+        ui_valide_button: ft.Button
+        ui_pistes_name: ft.Column
+        ui_field_author: ft.TextField
+        ui_field_album: ft.TextField
+        ui_field_date: ft.TextField
+
+        ui_loading_spiner: ft.ProgressRing
 
         def on_valide_click() -> None:
-            _v: Iterable[Video] = []
-            for text_field in name_fields_column.controls:
+            _v = []
+            for text_field in ui_pistes_name.controls:
                 _v.append(
                     Video(
                         text_field.data,
@@ -86,9 +95,9 @@ class App:
                             text_field.value, # type: ignore
                             len(_v),
                             Album( 
-                                album_field.value,
-                                author_field.value,
-                                int(date_field.value),
+                                ui_field_album.value,
+                                ui_field_author.value,
+                                int(ui_field_date.value),
                             )
                         )
                     )
@@ -96,15 +105,8 @@ class App:
             self.download_page(_v)
 
         def load_url_data() -> None:
-            def add_name_field() -> None:
-                name_fields_column.controls.append(
-                    ft.Row(
-                        controls=[ft.TextField(label="Nom", width=250)],
-                        spacing=10,
-                    )
-                )
-                self.page.update()
-            
+            videos = []
+            album: Album
             if "playlist" in url:
                 p = Playlist(url)
                 videos = p.videos
@@ -112,68 +114,133 @@ class App:
             else:
                 videos = [YouTube(url)]
                 album = Album(videos[0].title, videos[0].author, videos[0].publish_date.year) # type: ignore
+            
+            # Active les metadatas avec les bonnes valeurs
+            ui_field_author.disabled = False
+            ui_field_author.value = album.author
 
-            for video in videos:
-                print(video)
-                name_fields_column.controls.append(ft.TextField(label="Nom", width=300, value=video.title, data=video))
+            ui_field_album.disabled = False
+            ui_field_album.value = album.title
 
-        name_fields_column = ft.Column(spacing=10, scroll=ft.ScrollMode.AUTO, height=500)
-        author_field = ft.TextField(label=f"Auteur", width=300, value=album.author)
-        album_field = ft.TextField(label="Album", width=300, value=album.title)
-        date_field = ft.TextField(label=f"Date de publication", width=300, value=f"{album.date}")
+            ui_field_date.disabled = False
+            ui_field_date.value = str(album.date)
 
-        name_section = ft.Column(
-            controls=[
-                name_fields_column,
-            ],
+            ui_loading_spiner.visible = False
+            ui_valide_button.visible  = True
+
+            for index, video in enumerate(videos, 0):
+                print(">>> new piste loaded : ", video)
+                ui_pistes_name.controls.append(ft.TextField(label=f"Piste n°{index}", width=300, value=video.title, data=video))
+            
+            self.page.update()
+
+        # Initialisation de la colonne des noms des pistes
+        ui_pistes_name = ft.Column(
             spacing=10,
+            scroll=ft.ScrollMode.AUTO,
+            height=500
         )
 
-        left_panel = ft.Column(
-            controls=[
-                ft.Text("Métadonnées", size=20, weight=ft.FontWeight.BOLD),
-                author_field,
-                album_field,
-                date_field,
-            ],
-            spacing=10,
+        # Initialisation de l'input du nom de l'auteur
+        ui_field_author = ft.TextField(
+            label="Auteur",
+            width=300,
+            disabled=True
+        )
+        
+        # Initialisation de l'input du nom de l'album
+        ui_field_album = ft.TextField(
+            label="Album",
+            width=300,
+            disabled=True
+        )
+        
+        # Initialisation de l'input de la date de publication
+        ui_field_date = ft.TextField(
+            label="Date de publication",
+            width=300,
+            disabled=True
         )
 
-        right_panel = ft.Column(
-            controls=[
-                ft.Text("Informations", size=20, weight=ft.FontWeight.BOLD),
-                name_section
-            ],
-            spacing=10,
-        )
-
-        panels_row = ft.Row(
-            controls=[left_panel, right_panel],
-            spacing=20,
-            alignment=ft.MainAxisAlignment.CENTER,
-        )
-        self.page.floating_action_button = download_btn = ft.FloatingActionButton(
+        # Initialise le bouton de validation
+        ui_valide_button = ft.Button(
+            visible=False,
+            content="Validé",
+            style=ft.ButtonStyle(shape=ft.RoundedRectangleBorder(radius=10)),
             icon=ft.Icons.CHECK,
             on_click=on_valide_click
         )
 
-        main_column = ft.Column(
-            controls=[
-                ft.Text("Informations vidéo", size=24, weight=ft.FontWeight.BOLD),
-                panels_row,
-            ],
-            spacing=20,
+        # Initialisation du spiner de chargement
+        ui_loading_spiner = ft.ProgressRing(
+            visible=True
         )
 
-        self.page.add(main_column)
+        self.page.add(
+            ft.Column([
+                ft.Row( # Header
+                    [ft.Text("Informations Videos :", size= 24, weight=ft.FontWeight.BOLD), ui_loading_spiner, ui_valide_button],
+                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN
+                ),
+                ft.Row(
+                    controls=[
+                        ft.Column(
+                            controls=[
+                                ft.Text("Métadonnées", size=20, weight=ft.FontWeight.BOLD),
+                                ui_field_author,
+                                ui_field_album,
+                                ui_field_date,
+                            ],
+                            spacing=10,
+                            alignment=ft.MainAxisAlignment.START
+                        ),
+                        ft.Column(
+                            controls=[
+                                ft.Text("Informations", size=20, weight=ft.FontWeight.BOLD),
+                                ft.Column(
+                                    controls=[
+                                        ui_pistes_name,
+                                    ],
+                                    spacing=10,
+                                )
+                            ],
+                            spacing=10,
+                        )
+                    ],
+                    spacing=20,
+                    alignment=ft.MainAxisAlignment.CENTER,
+                ),
+            ],
+            alignment=ft.MainAxisAlignment.CENTER,
+            spacing=20
+            )
+        )
 
-        load_url_data()
+        self.page.run_thread(load_url_data)
+
+        # load_url_data()
 
     def download_page(self, videos: Iterable[Video] = []) -> None:
         ''' Show the download view '''
+
         self._clean_page()
 
         status_text: ft.Text = ft.Text()
+
+        def download_pistes():
+            for video in videos:
+                try:
+                    set_status(f"Téléchargement : {video.infos.title}")
+                    video.download()
+
+                    set_status(f"Conversion en mp3 : {video.infos.title}")
+                    video.mp3conversion()
+                    
+                    set_status(f"Création des tags : {video.infos.title}")
+                    video.setTags()
+                except Exception as err:
+                    print(err)
+                    return
 
         def set_status(text: str) -> None:
             status_text.value = text
@@ -182,19 +249,7 @@ class App:
 
         self.page.add(status_text)
 
-        for video in videos:
-            try:
-                set_status(f"Téléchargement : {video.infos.title}")
-                video.download()
-
-                set_status(f"Conversion en mp3 : {video.infos.title}")
-                video.mp3conversion()
-                
-                set_status(f"Création des tags : {video.infos.title}")
-                video.setTags()
-            except Exception as err:
-                print(err)
-                return
+        self.page.run_thread(download_pistes)
 
 
 if __name__ == "__main__":
