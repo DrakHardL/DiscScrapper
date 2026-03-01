@@ -43,7 +43,7 @@ class Video:
                 return stream.download(path, self.infos.title)
 
 
-    def mp3conversion(self) -> None:
+    def mp3_conversion(self) -> None:
         path = join(DOWNLOAD_PATH, self.infos.album.title, self.infos.title)
 
         if exists(f"{path}.mp3"):
@@ -55,7 +55,7 @@ class Video:
         remove(path)
 
 
-    def setTags(self) -> None:
+    def set_tags(self) -> None:
         path = join(DOWNLOAD_PATH, self.infos.album.title, f"{self.infos.title}.mp3")
         audio = EasyID3(path)
 
@@ -72,8 +72,8 @@ class Video:
     def process(self) -> None:
         try:
             self.download()
-            self.mp3conversion()
-            self.setTags()
+            self.mp3_conversion()
+            self.set_tags()
         except Exception as err:
             print(err)
             return
